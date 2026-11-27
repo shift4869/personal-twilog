@@ -1,6 +1,6 @@
 from sqlalchemy import and_
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm.exc import NoResultFound
+from sqlalchemy.orm.exc import MultipleResultsFound, NoResultFound
 
 from personal_twilog.db.base import Base
 from personal_twilog.db.model import ExternalLink
@@ -46,13 +46,19 @@ class ExternalLinkDB(Base):
             try:
                 q = (
                     session.query(ExternalLink)
-                    .filter(and_(ExternalLink.tweet_id == r.tweet_id, ExternalLink.registered_at == r.registered_at))
+                    .filter(
+                        and_(
+                            ExternalLink.tweet_id == r.tweet_id, ExternalLink.external_link_url == r.external_link_url
+                        )
+                    )
                     .with_for_update()
                 )
                 p = q.one()
             except NoResultFound:
                 # INSERT
                 session.add(r)
+            except MultipleResultsFound:
+                pass
             else:
                 # UPDATE
                 # idと日付関係以外を更新する

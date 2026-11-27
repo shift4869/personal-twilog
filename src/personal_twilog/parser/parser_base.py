@@ -33,13 +33,12 @@ class ParserBase:
     def result(self) -> list[dict]:
         return self.tweet_dict_list
 
-    def _remove_duplicates(self, dict_list: list[dict]) -> list[dict]:
+    def _remove_duplicates(self, dict_list: list[dict], dup_target_key: str = "tweet_id") -> list[dict]:
         if not isinstance(dict_list, list):
             raise TypeError("Argument dict_list is not list.")
         if not all([isinstance(d, dict) for d in dict_list]):
             raise TypeError("Argument dict_list is not list[dict].")
 
-        dup_target_key = "tweet_id"
         key_check = [d.get(dup_target_key, "") != "" for d in dict_list]
         if not all(key_check):
             raise ValueError(f"Argument dict_list include element that not has '{dup_target_key}' key.")
@@ -78,6 +77,19 @@ class ParserBase:
         pattern = r"^https://skeb.jp/\@(.+?)/works/([0-9]+)"
         if re.search(pattern, url):
             return "skeb"
+
+        # ワールドIDが含まれるものを "vrchat_world" としてマークする
+        # "^https://vrchat.com/home/world/wrld_([0-9a-f-]*)/info$"
+        # "^https://vrchat.com/home/world/wrld_([0-9a-f-]*)$"
+        # "https://vrchat.com/home/launch?worldId=wrld_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
+        pattern = r"wrld_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
+        if re.search(pattern, url):
+            return "vrchat_world"
+
+        # ワールドID以外でvrchat関連のものを "vrchat" としてマークする
+        pattern = r"vrchat"
+        if re.search(pattern, url):
+            return "vrchat"
         return ""
 
     def _match_entities(self, entities: dict) -> dict:

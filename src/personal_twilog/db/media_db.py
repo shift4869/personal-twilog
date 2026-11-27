@@ -1,4 +1,5 @@
 from sqlalchemy import and_
+from sqlalchemy.exc import MultipleResultsFound
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.exc import NoResultFound
 
@@ -44,15 +45,13 @@ class MediaDB(Base):
 
         for r in record_list:
             try:
-                q = (
-                    session.query(Media)
-                    .filter(and_(Media.tweet_id == r.tweet_id, Media.registered_at == r.registered_at))
-                    .with_for_update()
-                )
+                q = session.query(Media).filter(and_(Media.tweet_id == r.tweet_id)).with_for_update()
                 p = q.one()
             except NoResultFound:
                 # INSERT
                 session.add(r)
+            except MultipleResultsFound:
+                pass
             else:
                 # UPDATE
                 # idと日付関係以外を更新する

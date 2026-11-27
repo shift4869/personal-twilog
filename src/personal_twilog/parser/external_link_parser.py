@@ -61,8 +61,8 @@ class ExternalLinkParser(ParserBase):
                 }
                 external_link_dict_list.append(external_link_dict)
 
-        external_link_dict_list = self._remove_duplicates(external_link_dict_list)
-        external_link_dict_list.reverse()
+        external_link_dict_list = self._remove_duplicates(external_link_dict_list, "external_link_url")
+        # external_link_dict_list.reverse()
         return external_link_dict_list
 
 
